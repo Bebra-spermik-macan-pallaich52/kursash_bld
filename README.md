@@ -18,13 +18,14 @@
 4. Выполни миграции, добавь учебные записи и запусти API:
 
    ```powershell
-   .\.venv\Scripts\python.exe -m scripts.prepare_assets
    .\.venv\Scripts\python.exe -m alembic upgrade head
    .\.venv\Scripts\python.exe -m scripts.seed
    .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8001
    ```
 
-Открой [Swagger](http://127.0.0.1:8001/api/v1/docs) и [проверку БД](http://127.0.0.1:8001/health). При запуске появится `reports/word_report.docx`. Учебные логины и пароли — `admin / admin12345!` и `reader / reader12345!`.
+Для интерфейса Swagger нужен интернет. Открой [Swagger](http://127.0.0.1:8001/api/v1/docs) и [проверку БД](http://127.0.0.1:8001/health). При запуске появится `reports/word_report.docx`. Учебные логины и пароли — `admin / admin12345!` и `reader / reader12345!`.
+
+Фотографии загружаются через `POST /api/v1/media`. Папку для них приложение создаёт при запуске.
 
 ## Что показать преподавателю
 

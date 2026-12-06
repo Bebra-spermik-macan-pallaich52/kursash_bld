@@ -1,13 +1,11 @@
-import logging
+"""Асинхронный API v1 и автоматический Word-отчёт."""
 
-"Единая v1; главный lifespan отвечает за подключение и Word-отчёт."
 import asyncio
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from sqlalchemy.exc import SQLAlchemyError
@@ -15,13 +13,13 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.database import init_db, close_db
 from app.db.session import get_session
-from app.core.config import ROOT, MEDIA_ROOT, REPORT_DIR
+from app.core.config import MEDIA_ROOT, REPORT_DIR
 from app.core.dependencies import admin_user
 from app.core.app_error import AppError
 from app.core.report_utils import generate_word_report
 from app.api import errors
 from app.api.middleware import install_middleware
-from app.schemas.error_response import ErrorResponse
+from app.schemas import ErrorResponse
 from app.api.v1 import (
     auth_router,
     reference_router,
@@ -55,7 +53,7 @@ async def lifespan(application: FastAPI):
 app = FastAPI(
     title="Книга вкуса — API",
     version="1.0.0",
-    docs_url=None,
+    docs_url="/api/v1/docs",
     redoc_url=None,
     openapi_url="/api/v1/openapi.json",
     lifespan=lifespan,
@@ -87,23 +85,6 @@ for module in [
     app.include_router(module.router, prefix="/api/v1", responses=responses)
 MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount("/media", StaticFiles(directory=MEDIA_ROOT), name="media")
-app.mount("/dist", StaticFiles(directory=ROOT / "dist"), name="dist")
-
-
-@app.get("/api/v1/docs", include_in_schema=False)
-async def swagger():
-    """Swagger работает без доступа к внешнему CDN."""
-    try:
-        return get_swagger_ui_html(
-            openapi_url=app.openapi_url,
-            title=app.title,
-            swagger_js_url="/dist/swagger-ui-bundle.js",
-            swagger_css_url="/dist/swagger-ui.css",
-            swagger_favicon_url="/dist/favicon.svg",
-        )
-    except Exception:
-        logging.getLogger(__name__).debug("Операция swagger завершилась ошибкой")
-        raise
 
 
 @app.get("/health", tags=["Состояние"], response_model=dict[str, str])

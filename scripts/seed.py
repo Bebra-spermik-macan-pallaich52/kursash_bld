@@ -500,9 +500,7 @@ async def main():
                 if name in ["Молоко", "Масло растительное"]
                 else units["Штука"] if name == "Яйца" else units["Грамм"]
             )
-            obj = await ensure(
-                Ingredient, name, base_unit_id=unit.id, image_url="/media/demo/food.jpg"
-            )
+            obj = await ensure(Ingredient, name, base_unit_id=unit.id)
             products[name] = obj
             if not await db.scalar(
                 select(Conversion).where(Conversion.ingredient_id == obj.id)
@@ -561,7 +559,7 @@ async def main():
                 db,
                 RecipeWrite(
                     title=title,
-                    description="Демонстрационный рецепт для учебного каталога. Количества и цены служат примером; фотография иллюстративная.",
+                    description="Демонстрационный рецепт для учебного каталога. Количества и цены служат учебным примером.",
                     servings=2,
                     category_ids=[categories[category].id],
                     ingredients=parts,
@@ -572,7 +570,6 @@ async def main():
                             "duration_minutes": 5,
                             "predecessors": [],
                             "ingredients": parts,
-                            "photos": ["/media/demo/food.jpg"],
                         },
                         {
                             "position": 2,
@@ -580,10 +577,8 @@ async def main():
                             "duration_minutes": duration,
                             "predecessors": [1],
                             "ingredients": [],
-                            "photos": ["/media/demo/food.jpg"],
                         },
                     ],
-                    photos=["/media/demo/food.jpg"],
                 ),
             )
             db.add(
@@ -602,7 +597,6 @@ async def main():
             )
             db.add(story)
             await db.flush()
-            db.add(StoryPhoto(story_id=story.id, url="/media/demo/food.jpg"))
             await db.commit()
         counts = {
             table.name: await db.scalar(select(func.count()).select_from(table))

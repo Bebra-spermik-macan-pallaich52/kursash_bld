@@ -1,6 +1,15 @@
-import logging
-from pydantic import BaseModel, ConfigDict, Field, EmailStr, field_validator
-import re
+import logging, re
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+
+class Credentials(BaseModel):
+    """Проверяет поля входного запроса."""
+
+    model_config = ConfigDict(
+        extra="forbid", str_strip_whitespace=False, allow_inf_nan=False
+    )
+    username: str = Field(min_length=3, max_length=80)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class Registration(BaseModel):
@@ -43,3 +52,36 @@ class Registration(BaseModel):
                 "Операция normalize_name завершилась ошибкой"
             )
             raise
+
+
+class Refresh(BaseModel):
+    """Проверяет поля входного запроса."""
+
+    model_config = ConfigDict(
+        extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
+    )
+    refresh_token: str
+
+
+class UserRead(BaseModel):
+    """Публичный контракт ответа UserRead."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    username: str
+    email: str
+    role: str
+    last_name: str
+    first_name: str
+    patronymic: str
+    full_name: str
+
+
+class TokenPair(BaseModel):
+    """Публичный контракт ответа TokenPair."""
+
+    model_config = ConfigDict(from_attributes=True)
+    access_token: str
+    refresh_token: str
+    token_type: str
+    user: UserRead

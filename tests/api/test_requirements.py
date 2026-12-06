@@ -10,7 +10,7 @@ from docx import Document
 from app.main import app
 from app.models import User
 from app.core import report_utils
-from app.schemas.error_response import ErrorResponse
+from app.schemas import ErrorResponse
 
 
 async def test_single_v1_contract_and_crud(client, admin, member, recipe):
@@ -113,7 +113,7 @@ async def test_database_does_not_block_event_loop(db):
     assert beats[4] - start < 0.2
 
 
-async def test_report_and_offline_docs(client, admin, tmp_path, monkeypatch):
+async def test_report_and_swagger(client, admin, tmp_path, monkeypatch):
     monkeypatch.setattr(report_utils, "REPORT_DIR", tmp_path)
     import app.main
 
@@ -126,9 +126,7 @@ async def test_report_and_offline_docs(client, admin, tmp_path, monkeypatch):
 
     assert "API v1" in Document(BytesIO(response.content)).paragraphs[0].text
     docs = await client.get("/api/v1/docs")
-    assert "/dist/swagger-ui-bundle.js" in docs.text
-    assert "cdn.jsdelivr" not in docs.text
-    assert (await client.get("/dist/swagger-ui-bundle.js")).status_code == 200
+    assert docs.status_code == 200 and "/api/v1/openapi.json" in docs.text
 
 
 async def test_password_spaces_are_not_silently_removed(client, member):
