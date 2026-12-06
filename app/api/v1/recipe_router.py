@@ -1,4 +1,3 @@
-import logging
 from typing import Annotated
 from fastapi import Path
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -29,17 +28,13 @@ async def list_recipes(
 ):
     """Возвращает страницу рецептов каталога."""
     try:
-        try:
-            return await RecipeController.list_recipes(
-                q, category_id, page, page_size, db
-            )
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция list_recipes завершилась ошибкой")
-        raise
+        return await RecipeController.list_recipes(
+            q, category_id, page, page_size, db
+        )
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.get(
@@ -53,15 +48,11 @@ async def recipe_detail(
 ):
     """Возвращает состав, этапы и расчёт стоимости."""
     try:
-        try:
-            return await RecipeController.recipe_detail(oid, db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция recipe_detail завершилась ошибкой")
-        raise
+        return await RecipeController.recipe_detail(oid, db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -76,15 +67,11 @@ async def create_recipe(
 ):
     """Создаёт рецепт с проверкой графа этапов."""
     try:
-        try:
-            return await RecipeController.create_recipe(data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция create_recipe завершилась ошибкой")
-        raise
+        return await RecipeController.create_recipe(data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.put(
@@ -101,15 +88,11 @@ async def update_recipe(
 ):
     """Полностью обновляет рецепт."""
     try:
-        try:
-            return await RecipeController.update_recipe(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция update_recipe завершилась ошибкой")
-        raise
+        return await RecipeController.update_recipe(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.patch(
@@ -126,15 +109,11 @@ async def patch_recipe(
 ):
     """Частично обновляет поля рецепта с повторной валидацией."""
     try:
-        try:
-            return await RecipeController.patch_recipe(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция patch_recipe завершилась ошибкой")
-        raise
+        return await RecipeController.patch_recipe(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.delete(
@@ -150,12 +129,8 @@ async def delete_recipe(
 ):
     """Удаляет рецепт; метод доступен администратору."""
     try:
-        try:
-            return await RecipeController.delete_recipe(oid, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция delete_recipe завершилась ошибкой")
-        raise
+        return await RecipeController.delete_recipe(oid, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc

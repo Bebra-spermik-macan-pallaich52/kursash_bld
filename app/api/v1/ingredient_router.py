@@ -1,4 +1,3 @@
-import logging
 from decimal import Decimal
 from typing import Annotated
 from fastapi import Path
@@ -32,15 +31,11 @@ router = APIRouter()
 async def ingredients(db: Session = Depends(get_db)):
     """Выводит ингредиенты, единицы и цены."""
     try:
-        try:
-            return await IngredientController.ingredients(db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция ingredients завершилась ошибкой")
-        raise
+        return await IngredientController.ingredients(db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -55,15 +50,11 @@ async def add_ingredient(
 ):
     """Добавляет ингредиент."""
     try:
-        try:
-            return await IngredientController.add_ingredient(data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция add_ingredient завершилась ошибкой")
-        raise
+        return await IngredientController.add_ingredient(data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.put(
@@ -80,17 +71,11 @@ async def edit_ingredient(
 ):
     """Изменяет название и изображение, сохраняя основную единицу."""
     try:
-        try:
-            return await IngredientController.edit_ingredient(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug(
-            "Операция edit_ingredient завершилась ошибкой"
-        )
-        raise
+        return await IngredientController.edit_ingredient(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.delete(
@@ -106,17 +91,11 @@ async def delete_ingredient(
 ):
     """Удаляет неиспользуемый ингредиент."""
     try:
-        try:
-            return await IngredientController.delete_ingredient(oid, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug(
-            "Операция delete_ingredient завершилась ошибкой"
-        )
-        raise
+        return await IngredientController.delete_ingredient(oid, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -134,15 +113,11 @@ async def add_conversion(
 ):
     """Задаёт неизменяемый коэффициент перевода единицы."""
     try:
-        try:
-            return await IngredientController.add_conversion(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция add_conversion завершилась ошибкой")
-        raise
+        return await IngredientController.add_conversion(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.get(
@@ -160,17 +135,13 @@ async def convert(
 ):
     """Переводит количество в другую единицу."""
     try:
-        try:
-            return await IngredientController.convert(
-                oid, from_unit_id, to_unit_id, quantity, db
-            )
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция convert завершилась ошибкой")
-        raise
+        return await IngredientController.convert(
+            oid, from_unit_id, to_unit_id, quantity, db
+        )
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.get(
@@ -184,15 +155,11 @@ async def prices(
 ):
     """Возвращает полную историю цен."""
     try:
-        try:
-            return await IngredientController.prices(oid, db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция prices завершилась ошибкой")
-        raise
+        return await IngredientController.prices(oid, db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -210,12 +177,8 @@ async def add_price(
 ):
     """Дописывает цену без изменения исторических записей."""
     try:
-        try:
-            return await IngredientController.add_price(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция add_price завершилась ошибкой")
-        raise
+        return await IngredientController.add_price(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc

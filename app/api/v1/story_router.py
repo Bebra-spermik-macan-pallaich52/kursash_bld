@@ -1,4 +1,3 @@
-import logging
 from typing import Annotated
 from fastapi import Path
 from fastapi import APIRouter, Depends, HTTPException
@@ -25,15 +24,11 @@ async def stories(
 ):
     """Выводит истории приготовления зарегистрированных пользователей."""
     try:
-        try:
-            return await StoryController.stories(oid, db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция stories завершилась ошибкой")
-        raise
+        return await StoryController.stories(oid, db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -51,12 +46,8 @@ async def add_story(
 ):
     """Сохраняет историю приготовления и фотографии."""
     try:
-        try:
-            return await StoryController.add_story(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция add_story завершилась ошибкой")
-        raise
+        return await StoryController.add_story(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc

@@ -33,6 +33,4 @@ jobs:
         if: always()
         with:
           name: test-results
-          path: |
-            artifacts/
-            docs/openapi.json
+          path: artifacts/

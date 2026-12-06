@@ -35,14 +35,24 @@
 | 3. Схемы | Открыть `app/schemas`. Отправить оценку 11 через Swagger и получить 422. |
 | 4. Аутентификация и роли | Войти через `POST /api/v1/auth/login`, вставить `access_token` через Authorize, показать `/auth/me` и модерацию. |
 | 5. Word и Excel | Открыть автоматически созданный отчёт и скачать карточку одного рецепта в DOCX и XLSX. |
-| 6. Документация | Открыть [ТЗ](docs/TECHNICAL_SPEC.md), [его копию в Word](docs/TZ_API.docx) и [диаграмму классов](docs/diagrams/all_classes.svg). |
+| 6. Документация | Открыть итоговую [курсовую в Word](docs/Курсовая_Барболин.docx) и [диаграмму классов](docs/diagrams/all_classes.svg). |
 | 7. Демонстрация | Прочитать рецепт без токена, оставить отзыв как reader, одобрить как admin и снова прочитать публичные отзывы. |
 
-В защищённых запросах Swagger использует последний токен из Authorize. Чтобы сменить роль, выполни новый вход и замени токен. Подробный порядок действий — в [сценарии защиты](docs/DEMO.md).
+В Swagger последний токен из Authorize применяется ко всем защищённым запросам. Для смены роли выполни новый вход и замени токен. Подробный сценарий есть в курсовой.
 
 ## Тесты и Django
 
-Тесты запускаются на отдельной PostgreSQL-базе с суффиксом `_test`. Команды и описание проверок — в [docs/TESTING.md](docs/TESTING.md).
+Создай отдельную базу `recipes_async_test`. Выполни в PowerShell, подставив свои реквизиты PostgreSQL:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+$env:DATABASE_URL = "postgresql+asyncpg://recipes:recipes@127.0.0.1:5432/recipes_async_test"
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m scripts.verify
+Remove-Item Env:DATABASE_URL
+```
+
+Команда сохраняет результат в `artifacts`.
 
 Django относится к отдельному этапу задания. Для запуска сайта с работающим API выполни в другом терминале:
 

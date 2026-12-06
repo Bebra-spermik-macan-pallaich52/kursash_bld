@@ -1,4 +1,3 @@
-import logging
 from typing import Annotated
 from fastapi import Path
 from fastapi import APIRouter, Depends, HTTPException
@@ -23,15 +22,11 @@ router = APIRouter()
 async def units(db: Session = Depends(get_db)):
     """Выводит единицы измерения."""
     try:
-        try:
-            return await ReferenceController.units(db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция units завершилась ошибкой")
-        raise
+        return await ReferenceController.units(db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -46,15 +41,11 @@ async def add_unit(
 ):
     """Добавляет единицу измерения."""
     try:
-        try:
-            return await ReferenceController.add_unit(data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция add_unit завершилась ошибкой")
-        raise
+        return await ReferenceController.add_unit(data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.get(
@@ -66,15 +57,11 @@ async def add_unit(
 async def categories(db: Session = Depends(get_db)):
     """Выводит категории блюд."""
     try:
-        try:
-            return await ReferenceController.categories(db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция categories завершилась ошибкой")
-        raise
+        return await ReferenceController.categories(db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -89,15 +76,11 @@ async def add_category(
 ):
     """Добавляет категорию."""
     try:
-        try:
-            return await ReferenceController.add_category(data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция add_category завершилась ошибкой")
-        raise
+        return await ReferenceController.add_category(data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.patch(
@@ -114,15 +97,11 @@ async def edit_category(
 ):
     """Переименовывает категорию."""
     try:
-        try:
-            return await ReferenceController.edit_category(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция edit_category завершилась ошибкой")
-        raise
+        return await ReferenceController.edit_category(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.delete(
@@ -138,14 +117,8 @@ async def delete_category(
 ):
     """Удаляет категорию и её связи с рецептами."""
     try:
-        try:
-            return await ReferenceController.delete_category(oid, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug(
-            "Операция delete_category завершилась ошибкой"
-        )
-        raise
+        return await ReferenceController.delete_category(oid, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc

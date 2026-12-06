@@ -1,4 +1,3 @@
-import logging
 from typing import Annotated
 from fastapi import Path
 from fastapi import APIRouter, Depends, HTTPException
@@ -25,15 +24,11 @@ async def reviews(
 ):
     """Публикует только одобренные отзывы."""
     try:
-        try:
-            return await ReviewController.reviews(oid, db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция reviews завершилась ошибкой")
-        raise
+        return await ReviewController.reviews(oid, db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -51,15 +46,11 @@ async def add_review(
 ):
     """Отправляет отзыв на предмодерацию."""
     try:
-        try:
-            return await ReviewController.add_review(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция add_review завершилась ошибкой")
-        raise
+        return await ReviewController.add_review(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.get(
@@ -71,15 +62,11 @@ async def add_review(
 async def moderation(db: Session = Depends(get_db), user=Depends(admin_user)):
     """Возвращает очередь отзывов для администратора."""
     try:
-        try:
-            return await ReviewController.moderation(db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция moderation завершилась ошибкой")
-        raise
+        return await ReviewController.moderation(db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
 
 
 @router.post(
@@ -96,12 +83,8 @@ async def moderate(
 ):
     """Одобряет или отклоняет отзыв."""
     try:
-        try:
-            return await ReviewController.moderate(oid, data, db, user)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция moderate завершилась ошибкой")
-        raise
+        return await ReviewController.moderate(oid, data, db, user)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc

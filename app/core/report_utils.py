@@ -1,6 +1,6 @@
-import logging
+"""Технический отчёт, который API создаёт при запуске."""
 
-"Автоматический технический отчёт; результаты испытаний берутся из файла."
+import logging
 import json
 from uuid import uuid4
 import platform
@@ -37,20 +37,19 @@ def generate_word_report() -> Path:
         doc.add_heading("Результаты тестирования", 1)
         result = ROOT / "artifacts/test_summary.json"
         if result.exists():
-            data = json.loads(result.read_text())
+            data = json.loads(result.read_text(encoding="utf-8"))
+            doc.add_paragraph(f"Дата сохранённого прогона: {data['recorded_at']}")
             doc.add_paragraph(
-                "Сохранённый прогон: " + json.dumps(data, ensure_ascii=False)
+                f"Тестов: {data['tests']}. Ошибок: {data['failures']}. Пропущено: {data['skipped']}."
             )
-            doc.add_paragraph(
-                "Запуск API сам не выполняет тесты. Дата и версия исходников проверяются по протоколу."
-            )
+            doc.add_paragraph(f"Покрытие API: {data['coverage_percent']['app/']}%.")
         else:
             doc.add_paragraph(
                 "Результаты текущей сборки ещё не сформированы. Тестирование не заявляется пройденным."
             )
         doc.add_heading("Документы", 1)
         doc.add_paragraph(
-            "docs/TECHNICAL_SPEC.md — ТЗ; README.md — запуск; docs/EXPLANATION.md — объяснение; docs/CHANGELOG.md — история. Будущая v2 появится после замечаний преподавателя."
+            "docs/Курсовая_Барболин.docx — итоговая записка. README.md — запуск проекта."
         )
         target = REPORT_DIR / "word_report.docx"
         temporary = REPORT_DIR / (uuid4().hex + ".tmp.docx")

@@ -1,4 +1,3 @@
-import logging
 from typing import Annotated
 from fastapi import Path
 from fastapi import APIRouter, Depends, HTTPException
@@ -24,12 +23,8 @@ async def export(
 ):
     """Скачивает рецепт в Word или Excel."""
     try:
-        try:
-            return await ExportController.export(oid, kind, db)
-        except AppError as exc:
-            raise HTTPException(exc.status_code, exc.message) from exc
-        except SQLAlchemyError as exc:
-            raise database_error(exc) from exc
-    except Exception:
-        logging.getLogger(__name__).debug("Операция export завершилась ошибкой")
-        raise
+        return await ExportController.export(oid, kind, db)
+    except AppError as exc:
+        raise HTTPException(exc.status_code, exc.message) from exc
+    except SQLAlchemyError as exc:
+        raise database_error(exc) from exc
