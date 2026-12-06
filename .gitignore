@@ -1,0 +1,17 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage*
+!.coveragerc
+htmlcov/
+media/*.jpg
+reports/*.tmp.docx
+artifacts/*probe*
+artifacts/ctrace*
+artifacts/green*
+dist/swagger-ui-bundle.js
+artifacts/*
+!artifacts/test_summary.json
+reports/word_report.docx
