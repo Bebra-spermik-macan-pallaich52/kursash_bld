@@ -1,5 +1,5 @@
 [run]
 concurrency = greenlet
-source = app,web/recipes
+source = app
 [report]
 show_missing = True

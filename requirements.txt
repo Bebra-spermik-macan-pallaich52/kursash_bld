@@ -2,10 +2,7 @@ fastapi==0.115.12
 sqlmodel==0.0.24
 pydantic==2.11.7
 asyncpg==0.30.0
-psycopg[binary]==3.2.9
 alembic==1.16.5
-Django==5.2.8
-httpx==0.28.1
 passlib[argon2]==1.7.4
 argon2-cffi==25.1.0
 python-jose[cryptography]==3.5.0

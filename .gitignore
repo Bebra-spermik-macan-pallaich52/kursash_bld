@@ -8,5 +8,4 @@ __pycache__/
 !.coveragerc
 media/
 reports/
-artifacts/*
-!artifacts/test_summary.json
+artifacts/

@@ -25,7 +25,6 @@ def main():
             "-m",
             "pytest",
             "--cov=app",
-            "--cov=web/recipes",
             "--cov-report=json:artifacts/coverage.json",
             "--cov-report=html:artifacts/coverage",
             "--junitxml=artifacts/junit.xml",
@@ -41,7 +40,7 @@ def main():
         suites = ET.parse("artifacts/junit.xml").getroot().findall("testsuite")
         coverage = json.loads(Path("artifacts/coverage.json").read_text())
         metrics = {}
-        for prefix in ["app/", "app/controllers/", "app/api/v1/", "web/recipes/"]:
+        for prefix in ["app/", "app/controllers/", "app/api/v1/"]:
             rows = [
                 v["summary"]
                 for k, v in coverage["files"].items()
@@ -54,7 +53,7 @@ def main():
                 2,
             )
         digest = hashlib.sha256()
-        for folder in ["app", "web", "migrations", "tests"]:
+        for folder in ["app", "migrations", "tests"]:
             for path in sorted(Path(folder).rglob("*.py")):
                 digest.update(path.as_posix().encode())
                 digest.update(path.read_bytes())
