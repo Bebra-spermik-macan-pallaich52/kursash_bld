@@ -1,20 +1,29 @@
-import os
 import pytest
+import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.pool import NullPool
 from app.core.config import DATABASE_URL
+from app.db.database import close_db, init_db
 from app.db.session import get_session
 from app.main import app
 from app.models import User
 from app.core.security import hash_password
 
 
-@pytest.fixture
-async def db():
+@pytest_asyncio.fixture(scope="session", loop_scope="session")
+async def db_schema():
     assert DATABASE_URL.endswith(
         "_test"
     ), "Тесты допускаются только в отдельной базе *_test"
+    try:
+        await init_db()
+    finally:
+        await close_db()
+
+
+@pytest.fixture
+async def db(db_schema):
     engine = create_async_engine(DATABASE_URL, poolclass=NullPool)
     async with engine.connect() as connection:
         transaction = await connection.begin()

@@ -4,7 +4,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from sqlalchemy import select, func
-from app.db.database import async_session, close_db
+from app.db.database import async_session, close_db, init_db
 from app.models import *
 from app.core.security import hash_password
 from app.schemas import RecipeWrite
@@ -417,7 +417,8 @@ RECIPES = [
 
 
 async def main():
-    """Добавляет демонстрационные данные без удаления пользовательских."""
+    """Создаёт таблицы и добавляет учебные записи."""
+    await init_db()
     async with async_session() as db:
 
         async def ensure(model, name, **values):

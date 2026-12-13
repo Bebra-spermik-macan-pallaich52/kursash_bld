@@ -30,7 +30,6 @@ from app.api.v1 import (
     media_router,
     export_router,
 )
-import app.models
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
