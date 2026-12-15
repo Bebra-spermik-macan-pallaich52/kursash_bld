@@ -1,55 +1,108 @@
 # Книга вкуса
 
-Первая часть курсовой работы — асинхронный API каталога рецептов. Рабочий API — `/api/v1`. Для защиты API нужны Python 3.12, установленная PostgreSQL и Swagger в браузере.
+Асинхронный API для хранения рецептов. Рассчитывает стоимость блюда и время приготовления, переводит единицы измерения и формирует карточки рецептов в Word и Excel.
 
-## Запуск API в Windows
+## Установка
 
-1. Создай в pgAdmin базу `recipes_async`. Запомни имя пользователя и пароль PostgreSQL.
-2. Из папки проекта выполни в PowerShell:
+Понадобятся Python 3.12 и PostgreSQL. Команды выполняйте в PowerShell из папки проекта.
+
+1. Создайте и активируйте виртуальное окружение.
 
    ```powershell
    py -3.12 -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+2. Установите зависимости и создайте файл настроек. Копировать пример нужно только при первой установке.
+
+   ```powershell
+   python -m pip install -r requirements.txt
    Copy-Item .env.example .env
    notepad .env
    ```
 
-3. В `.env` укажи своего пользователя, пароль и порт в `DATABASE_URL`. Обычно порт — 5432. Если в пароле есть символы `@`, `:` или `/`, их нужно закодировать для URL. В `JWT_SECRET` запиши случайную строку. Её можно получить командой `py -3.12 -c "import secrets; print(secrets.token_urlsafe(48))"`.
-4. Запусти API. При первом запуске он сам создаст таблицы в базе, которую ты указал в `.env`.
+3. В pgAdmin создайте пустую базу `recipes_async`. В файле `.env` укажите пользователя PostgreSQL, пароль и порт. Пример для локального сервера выглядит так.
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8001
+   ```dotenv
+   DATABASE_URL=postgresql+asyncpg://postgres:YOUR_PASSWORD@127.0.0.1:5432/recipes_async
+   JWT_SECRET=YOUR_RANDOM_SECRET
    ```
 
-Для интерфейса Swagger нужен интернет. Открой [Swagger](http://127.0.0.1:8001/api/v1/docs) и [проверку БД](http://127.0.0.1:8001/health). При запуске появится `reports/word_report.docx`. Чтобы добавить примеры рецептов, выполни в другом терминале `.\.venv\Scripts\python.exe -m scripts.seed`. Учебные логины и пароли — `admin / admin12345!` и `reader / reader12345!`.
+   Замените `YOUR_PASSWORD` своим паролем. В адресе подключения символы `@`, `:` и `/` в пароле записываются как `%40`, `%3A` и `%2F`. Для `JWT_SECRET` скопируйте результат команды и сохраните файл.
 
-При повторном запуске существующие данные сохраняются. `create_all()` создаёт недостающие таблицы. Для базы с несовместимой старой схемой используй отдельную пустую базу.
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
 
-Фотографии загружаются через `POST /api/v1/media`. Папку для них приложение создаёт при запуске.
+4. Для демонстрации можно загрузить примеры рецептов и учебные учётные записи в локальную базу.
 
-## Что показать преподавателю
+   ```powershell
+   python -m scripts.seed
+   ```
 
-| Шаг | Что открыть или сделать |
-|---|---|
-| 1. ORM и создание таблиц | Запустить API на пустой БД. Показать таблицы в pgAdmin и вызов `create_all()` в `app/db/database.py`. |
-| 2. Маршруты FastAPI | Открыть `app/api/v1`. Показать маршрут, асинхронный контроллер и `AsyncSession` из `app/db`. |
-| 3. Схемы | Открыть `app/schemas`. Отправить оценку 11 через Swagger и получить 422. |
-| 4. Аутентификация и роли | Войти через `POST /api/v1/auth/login`, вставить `access_token` через Authorize, показать `/auth/me` и модерацию. |
-| 5. Word и Excel | Открыть автоматически созданный отчёт и скачать карточку одного рецепта в DOCX и XLSX. |
-| 6. Документация | Открыть итоговую [курсовую в Word](docs/Курсовая_Барболин.docx) и [диаграмму классов](docs/diagrams/all_classes.svg). |
-| 7. Демонстрация | Прочитать рецепт без токена, оставить отзыв как reader, одобрить как admin и снова прочитать публичные отзывы. |
+5. Запустите приложение.
 
-В Swagger последний токен из Authorize применяется ко всем защищённым запросам. Для смены роли выполни новый вход и замени токен. Подробный сценарий есть в курсовой.
+   ```powershell
+   python -m uvicorn app.main:app --port 8001
+   ```
 
-## Тесты
+При запуске API и при загрузке примеров `create_all()` создаёт недостающие таблицы. Существующие таблицы и их структура сохраняются. При старте API формируется отчёт `reports/word_report.docx`.
 
-Создай отдельную базу `recipes_async_test`. Выполни в PowerShell, подставив свои реквизиты PostgreSQL:
+[Открыть Swagger](http://127.0.0.1:8001/api/v1/docs) · [Проверить подключение к БД](http://127.0.0.1:8001/health)
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-$env:DATABASE_URL = "postgresql+asyncpg://recipes:recipes@127.0.0.1:5432/recipes_async_test"
-.\.venv\Scripts\python.exe -m scripts.verify
-Remove-Item Env:DATABASE_URL
+Для загрузки интерфейса Swagger нужен интернет. Чтобы остановить сервер, нажмите Ctrl+C.
+
+## Структура проекта
+
+```text
+app/
+├── main.py        Запуск приложения
+├── api/v1/        Маршруты FastAPI
+├── controllers/   Обработка запросов
+├── models/        Таблицы SQLModel
+├── schemas/       Проверка входных данных и формат ответов
+├── db/            Подключение к PostgreSQL и сессии
+└── core/          Настройки, безопасность, расчёты и отчёты
+docs/              Курсовая работа, диаграммы и тестовая документация
+scripts/           Загрузка примеров и запуск проверок
+tests/             Автотесты
 ```
 
-Тесты сами создают недостающие таблицы в базе `recipes_async_test`. Команда сохраняет результат в `artifacts`.
+## Использование
+
+1. В Swagger раскройте `GET /api/v1/recipes`, нажмите **Try it out → Execute** и скопируйте `id` рецепта. Без входа можно читать рецепты и скачивать их в DOCX и XLSX.
+2. Выполните `POST /api/v1/auth/login`. После загрузки примеров доступны две учебные записи.
+
+   | Роль | Логин | Пароль |
+   |---|---|---|
+   | Пользователь | `reader` | `reader12345!` |
+   | Администратор | `admin` | `admin12345!` |
+
+3. Скопируйте значение `access_token` без кавычек, нажмите **Authorize**, вставьте токен и подтвердите вход. Проверьте роль через `GET /api/v1/auth/me`.
+4. Как пользователь отправьте `POST /api/v1/recipes/{oid}/reviews` с ID рецепта и телом `{"rating": 9, "text": "Вкусно"}`. До одобрения отзыв скрыт.
+5. Войдите как администратор и замените токен в **Authorize**. В `GET /api/v1/moderation/reviews` найдите ID отзыва. Передайте его в `POST /api/v1/reviews/{oid}/moderate` с телом `{"status": "approved"}`. Проверьте отзыв в `GET /api/v1/recipes/{oid}/reviews`.
+
+## Безопасность и сессии
+
+Пароли хранятся в виде хешей Argon2. Токен доступа действует 30 минут. Сеанс обновления хранится в таблице `auth_sessions` и действует до 7 дней. При обновлении через `POST /api/v1/auth/refresh` прежний refresh-токен заменяется новым. Для выхода передайте текущий refresh-токен в `POST /api/v1/auth/logout`. Выданный access-токен действует до истечения срока.
+
+Для запросов к PostgreSQL приложение открывает асинхронную сессию через `get_session()`. При ошибке транзакция откатывается. После запроса сессия закрывается.
+
+## Тестирование
+
+Создайте отдельную пустую базу `recipes_async_test`. В новом окне PowerShell из папки проекта выполните команды ниже, подставив свои данные PostgreSQL. Запускать сервер отдельно для тестов не требуется.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+$env:DATABASE_URL = "postgresql+asyncpg://postgres:YOUR_PASSWORD@127.0.0.1:5432/recipes_async_test"
+try { python -m scripts.verify } finally { Remove-Item Env:DATABASE_URL }
+```
+
+Результаты прогона откройте в `artifacts/tests.html`, покрытие кода — в `artifacts/coverage/index.html`.
+
+[Карточки всех 139 тестов в Word](docs/Тестовая_документация.docx) · [Курсовая работа](docs/Курсовая_Барболин.docx) · [Диаграмма классов](docs/diagrams/all_classes.svg)
+
+## Разработчик
+
+Барболин Максим Олегович, ИП-41.
