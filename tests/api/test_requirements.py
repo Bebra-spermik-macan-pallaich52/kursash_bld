@@ -13,6 +13,7 @@ from app.core import report_utils
 from app.schemas import ErrorResponse
 
 
+@pytest.mark.asyncio
 async def test_single_v1_contract_and_crud(client, admin, member, recipe):
     schema = schemathesis.openapi.from_dict(app.openapi())
     response = await client.get("/api/v1/recipes?page=1&page_size=1")
@@ -48,6 +49,7 @@ async def test_single_v1_contract_and_crud(client, admin, member, recipe):
         {"role": "admin"},
     ],
 )
+@pytest.mark.asyncio
 async def test_registration_rules(client, change):
     data = {
         "username": "new_user",
@@ -64,6 +66,7 @@ async def test_registration_rules(client, change):
     ErrorResponse.model_validate(result.json())
 
 
+@pytest.mark.asyncio
 async def test_full_name_refresh_rotation_logout(client, member):
     profile = (await client.get("/api/v1/auth/me", headers=member)).json()
     assert profile["full_name"] == "Иванов Иван"
@@ -98,6 +101,7 @@ async def test_full_name_refresh_rotation_logout(client, member):
     ).status_code == 401
 
 
+@pytest.mark.asyncio
 async def test_database_does_not_block_event_loop(db):
     assert db.bind.dialect.driver == "asyncpg"
     beats = []
@@ -113,6 +117,7 @@ async def test_database_does_not_block_event_loop(db):
     assert beats[4] - start < 0.2
 
 
+@pytest.mark.asyncio
 async def test_report_and_swagger(client, admin, tmp_path, monkeypatch):
     monkeypatch.setattr(report_utils, "REPORT_DIR", tmp_path)
     import app.main
@@ -129,6 +134,7 @@ async def test_report_and_swagger(client, admin, tmp_path, monkeypatch):
     assert docs.status_code == 200 and "/api/v1/openapi.json" in docs.text
 
 
+@pytest.mark.asyncio
 async def test_password_spaces_are_not_silently_removed(client, member):
     response = await client.post(
         "/api/v1/auth/login",
@@ -137,6 +143,7 @@ async def test_password_spaces_are_not_silently_removed(client, member):
     assert response.status_code == 401
 
 
+@pytest.mark.asyncio
 async def test_invalid_update_keeps_original_recipe(client, admin, recipe, payload):
     path = "/api/v1/recipes/" + str(recipe["id"])
     before = (await client.get(path)).json()

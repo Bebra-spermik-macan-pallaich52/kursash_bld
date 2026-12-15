@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 from dotenv import load_dotenv
@@ -20,25 +21,24 @@ def main():
             raise SystemExit("Укажите DATABASE_URL отдельной базы с суффиксом _test")
         os.chdir(ROOT)
         Path("artifacts").mkdir(exist_ok=True)
-        args = [
-            sys.executable,
-            "-m",
-            "pytest",
-            "--cov=app",
-            "--cov-report=json:artifacts/coverage.json",
-            "--cov-report=html:artifacts/coverage",
-            "--junitxml=artifacts/junit.xml",
-            "--html=artifacts/tests.html",
-            "--self-contained-html",
-            "-q",
-        ]
-        result = subprocess.run(
-            args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
-        )
-        Path("artifacts/tests_run.log").write_text(result.stdout, encoding="utf-8")
-        print(result.stdout)
-        suites = ET.parse("artifacts/junit.xml").getroot().findall("testsuite")
-        coverage = json.loads(Path("artifacts/coverage.json").read_text())
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            os.environ["COVERAGE_FILE"] = str(folder / ".coverage")
+            coverage_cmd = [sys.executable, "-m", "coverage"]
+            result = subprocess.run(
+                coverage_cmd + [
+                    "run", "--source=app", "--concurrency=greenlet",
+                    "-m", "pytest", "tests", "-q",
+                    f"--junitxml={folder / 'junit.xml'}",
+                    "--html=artifacts/tests.html", "--self-contained-html",
+                ]
+            )
+            if result.returncode not in (0, 1):
+                raise SystemExit(result.returncode)
+            subprocess.run(coverage_cmd + ["json", "-o", str(folder / "coverage.json")], check=True)
+            subprocess.run(coverage_cmd + ["html", "-d", "artifacts/coverage"], check=True)
+            suites = ET.parse(folder / "junit.xml").getroot().findall("testsuite")
+            coverage = json.loads((folder / "coverage.json").read_text(encoding="utf-8"))
         metrics = {}
         for prefix in ["app/", "app/controllers/", "app/api/v1/"]:
             rows = [

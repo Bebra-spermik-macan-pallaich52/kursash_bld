@@ -66,6 +66,7 @@ CASES = [
     "kind,status", [("connection", 503), ("conflict", 409), ("unexpected", 500)]
 )
 @pytest.mark.parametrize("method,path,data", CASES)
+@pytest.mark.asyncio
 async def test_failure_rolls_back_and_hides_details(method, path, data, kind, status):
     secret = "private_sql_details_password"
     exc = (

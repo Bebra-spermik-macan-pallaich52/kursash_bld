@@ -10,6 +10,7 @@ from app.core.security import create_token, decode_token, verify_password
 from app.core.config import JWT_SECRET
 
 
+@pytest.mark.asyncio
 async def test_auth(client, member):
     assert (await client.get("/health")).json() == {
         "status": "ok",
@@ -83,6 +84,7 @@ def test_token_edges():
     assert decode_token(create_token("notint")) is None
 
 
+@pytest.mark.asyncio
 async def test_calculations(client, admin, recipe, catalog):
     assert Decimal(recipe["estimated_cost"]) == 10
     assert Decimal(recipe["cooking_minutes"]) == 30
@@ -129,6 +131,7 @@ async def test_calculations(client, admin, recipe, catalog):
     )
 
 
+@pytest.mark.asyncio
 async def test_edit_recipe(client, admin, recipe, payload):
     path = "/api/v1/recipes/" + str(recipe["id"])
     payload["title"] = "Обновлённый пирог"
@@ -159,6 +162,7 @@ async def test_edit_recipe(client, admin, recipe, payload):
         "duplicate_step_part",
     ],
 )
+@pytest.mark.asyncio
 async def test_recipe_validation(client, admin, payload, change):
     if change == "cycle":
         payload["steps"][0]["predecessors"] = [2]
@@ -194,6 +198,7 @@ async def test_recipe_validation(client, admin, payload, change):
         ("5", 422),
     ],
 )
+@pytest.mark.asyncio
 async def test_rating_boundaries(client, member, recipe, rating, expected):
     response = await client.post(
         f"/api/v1/recipes/{recipe['id']}/reviews",
@@ -203,6 +208,7 @@ async def test_rating_boundaries(client, member, recipe, rating, expected):
     assert response.status_code == expected
 
 
+@pytest.mark.asyncio
 async def test_moderation_and_stories(client, admin, member, recipe):
     path = f"/api/v1/recipes/{recipe['id']}"
     review = (
@@ -246,6 +252,7 @@ async def test_moderation_and_stories(client, admin, member, recipe):
     ]
 
 
+@pytest.mark.asyncio
 async def test_exports_and_media(client, member, recipe, tmp_path, monkeypatch):
     import app.core.images
 
@@ -279,6 +286,7 @@ async def test_exports_and_media(client, member, recipe, tmp_path, monkeypatch):
     ).status_code == 413
 
 
+@pytest.mark.asyncio
 async def test_reference_changes(client, admin, catalog):
     category = "/api/v1/categories/" + str(catalog["category"])
     assert (await client.patch(category, headers=admin, json={"name": "Новое"})).json()[
@@ -331,6 +339,7 @@ async def test_reference_changes(client, admin, catalog):
     assert (await client.delete(path, headers=admin)).status_code == 204
 
 
+@pytest.mark.asyncio
 async def test_missing_price_and_conversion(client, admin, payload, catalog):
     other = (
         await client.post(

@@ -5,7 +5,6 @@ __pycache__/
 .pytest_cache/
 .hypothesis/
 .coverage*
-!.coveragerc
 media/
 reports/
 artifacts/

@@ -14,11 +14,11 @@
    .\.venv\Scripts\Activate.ps1
    ```
 
-2. Установите зависимости и создайте файл настроек. pip сам подберёт версии библиотек в пределах диапазонов из `requirements.txt`. Копировать пример нужно только при первой установке.
+2. Установите библиотеки для API и тестов. При первой установке создайте файл `.env` в корне проекта. Если он уже есть, сохраните свои настройки.
 
    ```powershell
    python -m pip install -r requirements.txt
-   Copy-Item .env.example .env
+   if (!(Test-Path .env)) { New-Item .env -ItemType File }
    notepad .env
    ```
 
@@ -95,7 +95,6 @@ tests/             Автотесты
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
 $env:DATABASE_URL = "postgresql+asyncpg://postgres:YOUR_PASSWORD@127.0.0.1:5432/recipes_async_test"
 try { python -m scripts.verify } finally { Remove-Item Env:DATABASE_URL }
 ```

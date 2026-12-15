@@ -22,7 +22,7 @@ async def db_schema():
         await close_db()
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def db(db_schema):
     engine = create_async_engine(DATABASE_URL, poolclass=NullPool)
     async with engine.connect() as connection:
@@ -38,7 +38,7 @@ async def db(db_schema):
     await engine.dispose()
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def client(db):
     async def override():
         try:
@@ -55,7 +55,7 @@ async def client(db):
     app.dependency_overrides.clear()
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def admin(client, db):
     db.add(
         User(
@@ -77,7 +77,7 @@ async def admin(client, db):
     }
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def member(client):
     data = (
         await client.post(
@@ -94,7 +94,7 @@ async def member(client):
     return {"Authorization": "Bearer " + data["access_token"]}
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def catalog(client, admin):
 
     async def post(path, data):
@@ -171,7 +171,7 @@ def payload(catalog):
     }
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def recipe(client, admin, payload):
     response = await client.post("/api/v1/recipes", json=payload, headers=admin)
     assert response.status_code == 201, response.text
