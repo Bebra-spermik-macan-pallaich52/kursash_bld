@@ -27,10 +27,10 @@ def generate_word_report() -> Path:
             "Асинхронный API: FastAPI → контроллер → AsyncSession → asyncpg → PostgreSQL. Действует одна версия /api/v1."
         )
         doc.add_paragraph("Python " + platform.python_version())
-        for name in ["fastapi", "sqlmodel", "asyncpg", "pydantic"]:
+        for name in ["fastapi", "sqlmodel", "asyncpg", "pydantic", "alembic"]:
             doc.add_paragraph(name + " " + version(name))
         doc.add_heading("Модель данных", 1)
-        doc.add_paragraph("При запуске SQLModel создаёт недостающие таблицы через create_all().")
+        doc.add_paragraph("При запуске API применяет миграции Alembic до последней версии схемы.")
         for table in SQLModel.metadata.sorted_tables:
             doc.add_paragraph(
                 table.name + ": " + ", ".join((c.name for c in table.columns))

@@ -2,20 +2,26 @@
 
 import logging
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
-from sqlmodel import SQLModel
+from alembic import command
+from alembic.config import Config
 
-import app.models  # Регистрирует таблицы в метаданных.
-from app.core.config import DATABASE_URL
+from app.core.config import DATABASE_URL, ROOT
 
 engine = create_async_engine(DATABASE_URL, pool_pre_ping=True)
 async_session = async_sessionmaker(engine, expire_on_commit=False)
 
 
+def apply_migrations(connection):
+    config = Config(str(ROOT / "alembic.ini"))
+    config.attributes["connection"] = connection
+    command.upgrade(config, "head")
+
+
 async def init_db():
-    """Создаёт недостающие таблицы в указанной базе."""
+    """Применяет миграции Alembic в транзакции PostgreSQL."""
     try:
         async with engine.begin() as connection:
-            await connection.run_sync(SQLModel.metadata.create_all)
+            await connection.run_sync(apply_migrations)
     except Exception:
         logging.getLogger(__name__).debug("Операция init_db завершилась ошибкой")
         raise
