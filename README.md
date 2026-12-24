@@ -119,7 +119,7 @@ try { python -m scripts.verify } finally { Remove-Item Env:DATABASE_URL }
 
 Результаты прогона откройте в `artifacts/tests.html`, покрытие кода — в `artifacts/coverage/index.html`.
 
-[Таблица тест-кейсов](docs/TEST_CASES_LIST.md) · [Карточки всех 139 тестов в Word](docs/Тестовая_документация.docx) · [Курсовая работа](docs/Курсовая_Барболин.docx) · [Диаграмма классов](docs/diagrams/all_classes.svg)
+[Таблица тест-кейсов](docs/TEST_CASES_LIST.md) · [Карточки всех 67 тестов в Word](docs/Тестовая_документация.docx) · [Курсовая работа](docs/Курсовая_Барболин.docx) · [Диаграмма классов](docs/diagrams/all_classes.svg)
 
 ## Разработчик
 

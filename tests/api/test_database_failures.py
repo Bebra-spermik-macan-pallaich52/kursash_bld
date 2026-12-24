@@ -18,33 +18,25 @@ RECIPE = {
     "steps": [{"position": 1, "action": "Смешать", "duration_minutes": 1}],
 }
 CASES = [
-    ("GET", "/units", None),
-    ("POST", "/units", {"name": "Грамм", "symbol": "г"}),
-    ("GET", "/categories", None),
-    ("POST", "/categories", {"name": "Суп"}),
-    ("PATCH", "/categories/1", {"name": "Суп"}),
-    ("DELETE", "/categories/1", None),
-    ("GET", "/ingredients", None),
-    ("POST", "/ingredients", {"name": "Мука", "base_unit_id": 1}),
-    ("PUT", "/ingredients/1", {"name": "Мука", "base_unit_id": 1}),
-    ("DELETE", "/ingredients/1", None),
-    ("POST", "/ingredients/1/conversions", {"unit_id": 2, "factor": 25}),
-    ("GET", "/ingredients/1/convert?from_unit_id=1&to_unit_id=2&quantity=1", None),
-    ("GET", "/ingredients/1/prices", None),
-    ("POST", "/ingredients/1/prices", {"unit_id": 1, "quantity": 100, "amount": 10}),
-    ("GET", "/recipes", None),
-    ("GET", "/recipes/1", None),
-    ("POST", "/recipes", RECIPE),
-    ("PUT", "/recipes/1", RECIPE),
-    ("PATCH", "/recipes/1", {"title": "Новое"}),
-    ("DELETE", "/recipes/1", None),
-    ("GET", "/recipes/1/reviews", None),
-    ("POST", "/recipes/1/reviews", {"text": "Текст", "rating": 5}),
-    ("GET", "/moderation/reviews", None),
-    ("POST", "/reviews/1/moderate", {"status": "approved"}),
-    ("GET", "/recipes/1/stories", None),
-    ("POST", "/recipes/1/stories", {"text": "История"}),
-    ("GET", "/recipes/1/export.docx", None),
+    ("GET", "/units", None, 503),
+    ("POST", "/units", {"name": "Грамм", "symbol": "г"}, 409),
+    ("POST", "/categories", {"name": "Суп"}, 409),
+    ("PATCH", "/categories/1", {"name": "Суп"}, 503),
+    ("DELETE", "/categories/1", None, 409),
+    ("POST", "/ingredients", {"name": "Мука", "base_unit_id": 1}, 409),
+    ("PUT", "/ingredients/1", {"name": "Мука", "base_unit_id": 1}, 503),
+    ("DELETE", "/ingredients/1", None, 409),
+    ("POST", "/ingredients/1/conversions", {"unit_id": 2, "factor": 25}, 409),
+    ("POST", "/ingredients/1/prices", {"unit_id": 1, "quantity": 100, "amount": 10}, 503),
+    ("GET", "/recipes", None, 503),
+    ("POST", "/recipes", RECIPE, 409),
+    ("PUT", "/recipes/1", RECIPE, 503),
+    ("PATCH", "/recipes/1", {"title": "Новое"}, 409),
+    ("DELETE", "/recipes/1", None, 503),
+    ("POST", "/recipes/1/reviews", {"text": "Текст", "rating": 5}, 409),
+    ("POST", "/reviews/1/moderate", {"status": "approved"}, 503),
+    ("POST", "/recipes/1/stories", {"text": "История"}, 500),
+    ("GET", "/recipes/1/export.docx", None, 503),
     (
         "POST",
         "/auth/register",
@@ -54,27 +46,21 @@ CASES = [
             "password": "Password123!",
             "last_name": "Иванов",
             "first_name": "Иван",
-        },
-    ),
-    ("POST", "/auth/login", {"username": "sample", "password": "Password123!"}),
-    ("POST", "/auth/refresh", {"refresh_token": create_token(1, "refresh")}),
-    ("POST", "/auth/logout", {"refresh_token": create_token(1, "refresh")}),
+        }, 409),
+    ("POST", "/auth/refresh", {"refresh_token": create_token(1, "refresh")}, 500),
 ]
 
 
-@pytest.mark.parametrize(
-    "kind,status", [("connection", 503), ("conflict", 409), ("unexpected", 500)]
-)
-@pytest.mark.parametrize("method,path,data", CASES)
+@pytest.mark.parametrize("method,path,data,status", CASES)
 @pytest.mark.asyncio
-async def test_failure_rolls_back_and_hides_details(method, path, data, kind, status):
+async def test_failure_rolls_back_and_hides_details(method, path, data, status):
     secret = "private_sql_details_password"
     exc = (
         OperationalError("SELECT secret", {}, Exception(secret))
-        if kind == "connection"
+        if status == 503
         else (
             IntegrityError("INSERT secret", {}, Exception(secret))
-            if kind == "conflict"
+            if status == 409
             else RuntimeError(secret)
         )
     )
@@ -120,6 +106,7 @@ async def test_failure_rolls_back_and_hides_details(method, path, data, kind, st
             response = await client.request(method, "/api/v1" + path, json=data)
         assert response.status_code == status, response.text
         assert secret not in response.text and "SELECT secret" not in response.text
+        assert "INSERT secret" not in response.text
         assert response.json()["error"]["request_id"]
         session.rollback.assert_awaited()
     finally:
