@@ -95,7 +95,14 @@ async def member(client):
 
 
 @pytest_asyncio.fixture
-async def catalog(client, admin):
+async def catalog(client, admin, tmp_path, monkeypatch):
+    from PIL import Image
+    from app.core import images
+
+    folder = tmp_path / "media"
+    folder.mkdir()
+    monkeypatch.setattr(images, "MEDIA_ROOT", folder)
+    Image.new("RGB", (10, 10)).save(folder / "test.jpg")
 
     async def post(path, data):
         response = await client.post("/api/v1" + path, json=data, headers=admin)

@@ -2,6 +2,7 @@ from .catalog import CategoryRead
 from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
+from .common import DatabaseId
 
 
 class Portion(BaseModel):
@@ -10,9 +11,9 @@ class Portion(BaseModel):
     model_config = ConfigDict(
         extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
     )
-    ingredient_id: int = Field(gt=0)
+    ingredient_id: DatabaseId
     quantity: Decimal = Field(gt=0, max_digits=20, decimal_places=6)
-    unit_id: int = Field(gt=0)
+    unit_id: DatabaseId
     optional: bool = False
 
 
@@ -25,7 +26,7 @@ class StepWrite(BaseModel):
     position: int = Field(gt=0, le=10000)
     action: str = Field(min_length=1, max_length=5000)
     duration_minutes: Decimal = Field(ge=0, le=100000, decimal_places=3)
-    predecessors: list[int] = Field(default_factory=list)
+    predecessors: list[DatabaseId] = Field(default_factory=list)
     ingredients: list[Portion] = Field(default_factory=list)
     photos: list[str] = Field(default_factory=list)
 
@@ -39,7 +40,7 @@ class RecipeWrite(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=20000)
     servings: int = Field(gt=0, le=10000)
-    category_ids: list[int] = Field(default_factory=list)
+    category_ids: list[DatabaseId] = Field(default_factory=list)
     ingredients: list[Portion] = Field(min_length=1, max_length=100)
     steps: list[StepWrite] = Field(min_length=1, max_length=100)
     photos: list[str] = Field(default_factory=list)
@@ -52,7 +53,7 @@ class RecipePatch(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=20000)
     servings: int | None = Field(default=None, gt=0, le=10000)
-    category_ids: list[int] | None = None
+    category_ids: list[DatabaseId] | None = None
     ingredients: list[Portion] | None = Field(default=None, min_length=1)
     steps: list[StepWrite] | None = Field(default=None, min_length=1, max_length=100)
     photos: list[str] | None = None

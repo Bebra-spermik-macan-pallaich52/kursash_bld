@@ -272,6 +272,10 @@ async def test_exports_and_media(client, member, recipe, tmp_path, monkeypatch):
         files={"file": ("x.png", stream.getvalue(), "image/png")},
     )
     assert response.status_code == 201 and len(list(tmp_path.glob("*.jpg"))) == 1
+    story = {"text": "Фото блюда", "photos": [response.json()["url"]]}
+    assert (await client.post(path + "/stories", headers=member, json=story)).status_code == 201
+    next(tmp_path.glob("*.jpg")).unlink()
+    assert (await client.post(path + "/stories", headers=member, json=story)).status_code == 422
     assert (
         await client.post(
             "/api/v1/media", headers=member, files={"file": ("x.png", b"notimage")}
@@ -336,6 +340,8 @@ async def test_reference_changes(client, admin, catalog):
             },
         )
     ).status_code == 422
+    invalid = {"name": "Мука", "base_unit_id": catalog["gram"], "image_url": "/media/missing.jpg"}
+    assert (await client.put(path, headers=admin, json=invalid)).status_code == 422
     assert (await client.delete(path, headers=admin)).status_code == 204
 
 

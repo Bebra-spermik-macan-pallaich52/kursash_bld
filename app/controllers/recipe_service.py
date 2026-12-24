@@ -1,4 +1,7 @@
+import asyncio
 import logging
+import re
+from app.core import images
 from sqlalchemy.exc import SQLAlchemyError
 
 "Прикладные операции с рецептами и справочниками."
@@ -90,11 +93,16 @@ async def factor(session, ingredient_id, unit_id):
         raise
 
 
-def valid_photo(url):
-    """Разрешает только локальные загруженные изображения."""
+async def valid_photo(url):
+    """Проверяет путь и наличие файла в каталоге фотографий."""
     try:
-        if not url.startswith("/media/") or ".." in url or "?" in url:
+        if not re.fullmatch(r"/media/[\w-]+\.(?i:jpg|jpeg|png|webp)", url):
             raise AppError(422, "Выберите загруженное изображение")
+        path = images.MEDIA_ROOT / url.split("/")[-1]
+        if not await asyncio.to_thread(lambda: path.is_file() and not path.is_symlink()):
+            raise AppError(422, "Фотография не найдена. Загрузите её через /api/v1/media")
+    except (OSError, ValueError) as exc:
+        raise AppError(422, "Не удалось проверить фотографию") from exc
     except Exception:
         logging.getLogger(__name__).debug("Операция valid_photo завершилась ошибкой")
         raise
@@ -160,13 +168,13 @@ async def write_recipe(session, payload, recipe=None):
                     session, key, part["unit_id"]
                 )
             for url in step["photos"]:
-                valid_photo(url)
+                await valid_photo(url)
         if any((used[k] > amounts[k] for k in used)):
             raise AppError(
                 422, "На этапах расходуется больше ингредиента, чем в рецепте"
             )
         for url in data["photos"]:
-            valid_photo(url)
+            await valid_photo(url)
         if recipe is None:
             recipe = Recipe()
             session.add(recipe)

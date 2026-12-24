@@ -24,6 +24,13 @@ async def test_single_v1_contract_and_crud(client, admin, member, recipe):
         assert result.status_code in [404, 422]
         ErrorResponse.model_validate(result.json())
         assert result.json()["error"]["request_id"] == result.headers["X-Request-ID"]
+    for value in (0, -1, 2147483648):
+        for url in (
+            f"/api/v1/recipes?category_id={value}",
+            f"/api/v1/ingredients/1/convert?quantity=1&from_unit_id={value}&to_unit_id=1",
+            f"/api/v1/ingredients/1/convert?quantity=1&from_unit_id=1&to_unit_id={value}",
+        ):
+            assert (await client.get(url)).status_code == 422
     path = f"/api/v1/recipes/{recipe['id']}"
     assert (await client.delete(path)).status_code == 401
     assert (await client.delete(path, headers=member)).status_code == 403
@@ -149,4 +156,13 @@ async def test_invalid_update_keeps_original_recipe(client, admin, recipe, paylo
     before = (await client.get(path)).json()
     payload["steps"][0]["predecessors"] = [2]
     assert (await client.put(path, json=payload, headers=admin)).status_code == 422
+    assert (await client.get(path)).json() == before
+    for change in (
+        {"category_ids": [0]},
+        {"ingredients": [dict(payload["ingredients"][0], ingredient_id=2147483648)]},
+        {"photos": ["/media/missing.jpg"]},
+        {"photos": ["/media/../test.jpg"]},
+        {"steps": [dict(payload["steps"][0], predecessors=[], photos=["/media/missing.jpg"])]}
+    ):
+        assert (await client.patch(path, json=change, headers=admin)).status_code == 422
     assert (await client.get(path)).json() == before

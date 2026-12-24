@@ -21,7 +21,7 @@ router = APIRouter()
 )
 async def list_recipes(
     q: str = "",
-    category_id: int | None = None,
+    category_id: int | None = Query(None, ge=1, le=2147483647),
     page: int = Query(1, ge=1),
     page_size: int = Query(12, ge=1, le=100),
     db: Session = Depends(get_db),

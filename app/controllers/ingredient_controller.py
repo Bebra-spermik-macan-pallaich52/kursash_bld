@@ -39,8 +39,8 @@ class IngredientController:
         """Добавляет ингредиент."""
         try:
             await get(db, Unit, data.base_unit_id)
-            if data.image_url:
-                valid_photo(data.image_url)
+            if data.image_url is not None:
+                await valid_photo(data.image_url)
             obj = Ingredient(**data.model_dump())
             db.add(obj)
             await db.commit()
@@ -65,8 +65,8 @@ class IngredientController:
                     422,
                     "Основную единицу существующего ингредиента менять нельзя",
                 )
-            if data.image_url:
-                valid_photo(data.image_url)
+            if data.image_url is not None:
+                await valid_photo(data.image_url)
             obj.name = data.name
             obj.image_url = data.image_url
             await db.commit()

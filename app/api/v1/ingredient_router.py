@@ -128,8 +128,8 @@ async def add_conversion(
 )
 async def convert(
     oid: Annotated[int, Path(ge=1, le=2147483647)],
-    from_unit_id: int,
-    to_unit_id: int,
+    from_unit_id: Annotated[int, Query(ge=1, le=2147483647)],
+    to_unit_id: Annotated[int, Query(ge=1, le=2147483647)],
     quantity: Decimal = Query(gt=0),
     db: Session = Depends(get_db),
 ):

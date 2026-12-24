@@ -1,4 +1,7 @@
+from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
+
+DatabaseId = Annotated[int, Field(ge=1, le=2147483647, strict=True)]
 
 
 class MediaRead(BaseModel):

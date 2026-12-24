@@ -36,7 +36,7 @@ class StoryController:
         try:
             await get(db, Recipe, oid)
             for url in data.photos:
-                valid_photo(url)
+                await valid_photo(url)
             obj = Story(recipe_id=oid, user_id=user.id, text=data.text)
             db.add(obj)
             await db.flush()

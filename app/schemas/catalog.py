@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
+from .common import DatabaseId
 
 
 class Named(BaseModel):
@@ -45,7 +46,7 @@ class ConversionWrite(BaseModel):
     model_config = ConfigDict(
         extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
     )
-    unit_id: int = Field(gt=0)
+    unit_id: DatabaseId
     factor: Decimal = Field(gt=0, max_digits=20, decimal_places=8)
 
 
@@ -68,7 +69,7 @@ class PriceWrite(BaseModel):
     )
     amount: Decimal = Field(ge=0, max_digits=20, decimal_places=6)
     quantity: Decimal = Field(gt=0, max_digits=20, decimal_places=6)
-    unit_id: int = Field(gt=0)
+    unit_id: DatabaseId
     effective_at: datetime | None = None
 
 
@@ -91,7 +92,7 @@ class IngredientWrite(BaseModel):
         extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
     )
     name: str = Field(min_length=1, max_length=160)
-    base_unit_id: int = Field(gt=0)
+    base_unit_id: DatabaseId
     image_url: str | None = None
 
 
